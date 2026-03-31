@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Directory for logs -->
+    <property name="LOG_DIR" value="logs"/>
+    <!-- Actual log file name -->
+    <property name="LOG_FILE" value="${LOG_DIR}/auth-service-diagnostic.log"/>
+
+    <appender name="FILE-ROLLING" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- Use LOG_DIR for archived files -->
+            <fileNamePattern>${LOG_DIR}/archived/auth-service-diagnostic.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <!-- each archived file, size max 10MB -->
+            <maxFileSize>10MB</maxFileSize>
+            <!-- cap total size -->
+            <totalSizeCap>20GB</totalSizeCap>
+            <!-- keep 60 days -->
+            <maxHistory>60</maxHistory>
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} [%thread] - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- logs for your auth package -->
+    <logger name="com.msk.auth" level="INFO" additivity="false">
+        <appender-ref ref="FILE-ROLLING"/>
+    </logger>
+
+    <!-- logs for the database JAR package(s) -->
+    <logger name="com.easynoks.database" level="INFO" additivity="false">
+        <appender-ref ref="FILE-ROLLING"/>
+    </logger>
+
+    <!-- optionally capture Spring/Hibernate SQL (if you want SQL logs) -->
+    <!--    <logger name="org.hibernate.SQL" level="DEBUG" additivity="false">-->
+    <!--        <appender-ref ref="FILE-ROLLING"/>-->
+    <!--    </logger>-->
+
+    <!-- Root logger: set to INFO so packages not specifically declared also get logged -->
+    <root level="INFO">
+        <appender-ref ref="FILE-ROLLING"/>
+    </root>
+
+</configuration>
